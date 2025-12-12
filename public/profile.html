@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ Sơ Cá Nhân - DocShare</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .profile-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: var(--spacing-2xl) var(--spacing-lg);
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: var(--white);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-2xl);
+            margin-bottom: var(--spacing-2xl);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-2xl);
+            animation: slideInDown 0.5s ease;
+        }
+
+        .profile-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 4px solid var(--white);
+            object-fit: cover;
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-info h1 {
+            font-size: 2rem;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .profile-info p {
+            opacity: 0.9;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: var(--spacing-xl);
+            margin-top: var(--spacing-lg);
+            flex-wrap: wrap;
+        }
+
+        .profile-stat {
+            text-align: center;
+        }
+
+        .profile-stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .profile-stat-label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .profile-tier {
+            display: inline-block;
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-md);
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-top: var(--spacing-md);
+        }
+
+        .profile-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: var(--spacing-xl);
+        }
+
+        /* Sidebar */
+        .profile-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+
+        .profile-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .profile-card h3 {
+            margin-bottom: var(--spacing-md);
+            color: var(--text-dark);
+            font-size: 1.1rem;
+        }
+
+        .profile-card a,
+        .profile-card button {
+            display: block;
+            width: 100%;
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-sm);
+            background-color: var(--bg-light);
+            border: none;
+            border-radius: var(--radius-md);
+            color: var(--text-dark);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        .profile-card a:hover,
+        .profile-card button:hover {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+
+        .profile-card a:last-child,
+        .profile-card button:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Main Content */
+        .profile-main {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xl);
+        }
+
+        .section-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .section-card h2 {
+            font-size: 1.3rem;
+            margin-bottom: var(--spacing-lg);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: var(--spacing-md);
+        }
+
+        .tabs {
+            display: flex;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab-button {
+            padding: var(--spacing-md) var(--spacing-lg);
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.25s ease;
+        }
+
+        .tab-button.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .document-list {
+            display: grid;
+            gap: var(--spacing-md);
+        }
+
+        .document-item {
+            display: flex;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            transition: all 0.25s ease;
+        }
+
+        .document-item:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .document-item-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .document-item-info {
+            flex: 1;
+        }
+
+        .document-item-title {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .document-item-meta {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .document-item-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+            align-items: center;
+        }
+
+        .document-item-actions button {
+            padding: var(--spacing-sm) var(--spacing-md);
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.25s ease;
+        }
+
+        .btn-delete {
+            background-color: #FEE2E2;
+            color: #DC2626;
+        }
+
+        .btn-delete:hover {
+            background-color: #DC2626;
+            color: var(--white);
+        }
+
+        .empty-state-mini {
+            text-align: center;
+            padding: var(--spacing-xl);
+            color: var(--text-light);
+        }
+
+        .empty-state-mini p {
+            margin-bottom: var(--spacing-md);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .profile-avatar {
+                width: 120px;
+                height: 120px;
+            }
+
+            .profile-content {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-stats {
+                justify-content: center;
+            }
+
+            .tabs {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect x="4" y="4" width="24" height="24" rx="4" fill="#3B82F6" stroke="#0EA5E9" stroke-width="2"/>
+                    <line x1="10" y1="10" x2="22" y2="10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="10" y1="16" x2="22" y2="16" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="10" y1="22" x2="17" y2="22" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span>DocShare</span>
+            </div>
+            <nav style="flex: 1;"></nav>
+            <a href="index.html" style="padding: var(--spacing-sm) var(--spacing-md); background: var(--bg-light); border-radius: var(--radius-md); text-decoration: none; color: var(--text-dark); font-weight: 600;">← Trang chủ</a>
+        </div>
+    </header>
+
+    <!-- Profile Container -->
+    <div class="profile-container">
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <img id="profileAvatar" class="profile-avatar" src="https://ui-avatars.com/api/?name=User&background=3B82F6&color=fff" alt="Avatar">
+            <div class="profile-info">
+                <h1 id="profileName">Tên người dùng</h1>
+                <p id="profileEmail">email@example.com</p>
+                <div class="profile-stats">
+                    <div class="profile-stat">
+                        <div class="profile-stat-value" id="statUploaded">0</div>
+                        <div class="profile-stat-label">Tài liệu đã tải</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="profile-stat-value" id="statDownloaded">0</div>
+                        <div class="profile-stat-label">Tài liệu đã tải xuống</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="profile-stat-value" id="statBookmarks">0</div>
+                        <div class="profile-stat-label">Đã lưu</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="profile-stat-value" id="statPoints">0</div>
+                        <div class="profile-stat-label">Điểm</div>
+                    </div>
+                </div>
+                <div class="profile-tier">🏆 <span id="profileTier">Bronze</span></div>
+            </div>
+        </div>
+
+        <!-- Profile Content -->
+        <div class="profile-content">
+            <!-- Sidebar -->
+            <aside class="profile-sidebar">
+                <div class="profile-card">
+                    <h3>⚡ Thao tác</h3>
+                    <a href="upload.html">📤 Tải lên tài liệu</a>
+                    <a href="#">⚙️ Cài đặt</a>
+                    <button onclick="handleLogout()">🚪 Đăng xuất</button>
+                </div>
+
+                <div class="profile-card">
+                    <h3>📊 Cấp bậc</h3>
+                    <p id="tierDescription">Bronze - Bạn bắt đầu hành trình chia sẻ kiến thức</p>
+                    <p style="margin-top: var(--spacing-md); font-size: 0.85rem; color: var(--text-light);">
+                        <strong>Tiếp theo:</strong> Silver (100 điểm)
+                    </p>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="profile-main">
+                <!-- Tabs Section -->
+                <div class="section-card">
+                    <h2>📚 Tài Liệu Của Bạn</h2>
+                    
+                    <div class="tabs">
+                        <button class="tab-button active" data-tab="uploaded">Tài liệu đã tải</button>
+                        <button class="tab-button" data-tab="downloads">Tài liệu đã tải xuống</button>
+                        <button class="tab-button" data-tab="bookmarks">Đã lưu</button>
+                    </div>
+
+                    <!-- Uploaded Documents -->
+                    <div class="tab-content active" id="uploaded">
+                        <div class="document-list" id="uploadedList">
+                            <div class="empty-state-mini">
+                                <p>📁 Bạn chưa tải lên tài liệu nào</p>
+                                <a href="upload.html" style="color: var(--primary); text-decoration: none; font-weight: 600;">Tải lên tài liệu đầu tiên →</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Downloaded Documents -->
+                    <div class="tab-content" id="downloads">
+                        <div class="document-list" id="downloadedList">
+                            <div class="empty-state-mini">
+                                <p>📥 Bạn chưa tải xuống tài liệu nào</p>
+                                <a href="index.html" style="color: var(--primary); text-decoration: none; font-weight: 600;">Khám phá tài liệu →</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bookmarks -->
+                    <div class="tab-content" id="bookmarks">
+                        <div class="document-list" id="bookmarksList">
+                            <div class="empty-state-mini">
+                                <p>🔖 Bạn chưa lưu tài liệu nào</p>
+                                <a href="index.html" style="color: var(--primary); text-decoration: none; font-weight: 600;">Lưu tài liệu yêu thích →</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Achievements -->
+                <div class="section-card">
+                    <h2>🎖️ Thành Tích</h2>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: var(--spacing-md);">
+                        <div style="text-align: center; padding: var(--spacing-lg); background: var(--bg-light); border-radius: var(--radius-md);">
+                            <div style="font-size: 2rem; margin-bottom: var(--spacing-sm);">🚀</div>
+                            <div style="font-size: 0.85rem; color: var(--text-light);">Bắt đầu nào</div>
+                        </div>
+                        <div style="text-align: center; padding: var(--spacing-lg); background: var(--bg-light); border-radius: var(--radius-md); opacity: 0.5;">
+                            <div style="font-size: 2rem; margin-bottom: var(--spacing-sm);">📚</div>
+                            <div style="font-size: 0.85rem; color: var(--text-light);">10 tài liệu</div>
+                        </div>
+                        <div style="text-align: center; padding: var(--spacing-lg); background: var(--bg-light); border-radius: var(--radius-md); opacity: 0.5;">
+                            <div style="font-size: 2rem; margin-bottom: var(--spacing-sm);">⭐</div>
+                            <div style="font-size: 0.85rem; color: var(--text-light);">100 like</div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+
+        // Load profile data
+        async function loadProfile() {
+            try {
+                const response = await fetch(`${API_BASE}/auth/me`);
+                if (!response.ok) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                const user = await response.json();
+                document.getElementById('profileName').textContent = user.name;
+                document.getElementById('profileEmail').textContent = user.email;
+                document.getElementById('profileAvatar').src = user.avatar;
+                document.getElementById('statUploaded').textContent = user.uploadedDocs?.length || 0;
+                document.getElementById('statBookmarks').textContent = user.bookmarks?.length || 0;
+                document.getElementById('statPoints').textContent = user.points || 0;
+                document.getElementById('profileTier').textContent = user.tier || 'Bronze';
+
+                // Load documents
+                const docsResponse = await fetch(`${API_BASE}/documents`);
+                const allDocs = await docsResponse.json();
+
+                // Render uploaded
+                if (user.uploadedDocs?.length > 0) {
+                    const uploadedDocs = allDocs.filter(d => user.uploadedDocs.includes(d.id));
+                    renderDocumentList('uploadedList', uploadedDocs);
+                }
+
+                // Render bookmarks
+                if (user.bookmarks?.length > 0) {
+                    const bookmarkedDocs = allDocs.filter(d => user.bookmarks.includes(d.id));
+                    renderDocumentList('bookmarksList', bookmarkedDocs, true);
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+                window.location.href = 'login.html';
+            }
+        }
+
+        function renderDocumentList(elementId, docs, isBookmark = false) {
+            const container = document.getElementById(elementId);
+            if (docs.length === 0) return;
+
+            container.innerHTML = docs.map(doc => `
+                <div class="document-item">
+                    <div class="document-item-icon">📄</div>
+                    <div class="document-item-info">
+                        <div class="document-item-title">${doc.title}</div>
+                        <div class="document-item-meta">
+                            📥 ${doc.downloads} | ❤️ ${doc.likes} | 📅 ${doc.uploadDate}
+                        </div>
+                    </div>
+                    <div class="document-item-actions">
+                        ${!isBookmark ? `<button class="btn-delete" onclick="deleteDocument('${doc.id}')">🗑️ Xóa</button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Tab functionality
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                button.classList.add('active');
+                document.getElementById(button.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Logout
+        function handleLogout() {
+            if (confirm('Bạn chắc chắn muốn đăng xuất?')) {
+                fetch(`${API_BASE}/auth/logout`, { method: 'POST' })
+                    .then(() => {
+                        localStorage.removeItem('user');
+                        window.location.href = 'index.html';
+                    });
+            }
+        }
+
+        // Initialize
+        loadProfile();
+    </script>
+</body>
+</html>

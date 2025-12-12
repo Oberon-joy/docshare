@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tải Lên Tài Liệu - DocShare</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .upload-container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: var(--spacing-2xl) var(--spacing-lg);
+        }
+
+        .upload-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-2xl);
+            box-shadow: var(--shadow-md);
+            animation: slideInDown 0.5s ease;
+        }
+
+        .upload-header {
+            margin-bottom: var(--spacing-2xl);
+            text-align: center;
+        }
+
+        .upload-header h1 {
+            font-size: 2rem;
+            margin-bottom: var(--spacing-sm);
+            color: var(--text-dark);
+        }
+
+        .upload-header p {
+            color: var(--text-light);
+        }
+
+        .drop-zone {
+            border: 2px dashed var(--primary);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-2xl);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            background-color: rgba(59, 130, 246, 0.05);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            background-color: rgba(59, 130, 246, 0.1);
+            border-color: var(--accent);
+        }
+
+        .drop-zone-icon {
+            font-size: 3rem;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .drop-zone-text h3 {
+            color: var(--text-dark);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .drop-zone-text p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-info {
+            background-color: var(--bg-light);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+            display: none;
+        }
+
+        .file-info.active {
+            display: block;
+        }
+
+        .file-info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--spacing-sm) 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .file-info-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-info-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .file-info-value {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .form-section {
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .form-section h3 {
+            font-size: 1.1rem;
+            margin-bottom: var(--spacing-md);
+            color: var(--text-dark);
+        }
+
+        .form-group {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: var(--spacing-sm);
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: var(--spacing-md);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .tags-input {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background-color: var(--white);
+            min-height: 45px;
+        }
+
+        .tags-input input {
+            border: none;
+            padding: 0;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .tags-input input:focus {
+            outline: none;
+            box-shadow: none;
+            border: none;
+        }
+
+        .tag-item {
+            background-color: var(--primary);
+            color: var(--white);
+            padding: var(--spacing-xs) var(--spacing-md);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            font-size: 0.85rem;
+        }
+
+        .tag-item button {
+            background: none;
+            border: none;
+            color: var(--white);
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 0;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: var(--spacing-md);
+            padding-top: var(--spacing-xl);
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-upload-submit {
+            flex: 1;
+            padding: var(--spacing-md);
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .btn-upload-submit:hover:not(:disabled) {
+            background-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-upload-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: var(--spacing-md);
+            background-color: var(--border);
+            color: var(--text-dark);
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .btn-cancel:hover {
+            background-color: var(--text-light);
+            color: var(--white);
+        }
+
+        .progress-bar {
+            height: 4px;
+            background-color: var(--border);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            margin-bottom: var(--spacing-lg);
+            display: none;
+        }
+
+        .progress-bar.active {
+            display: block;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .success-message {
+            background-color: #DCFCE7;
+            color: #166534;
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-lg);
+            display: none;
+        }
+
+        .success-message.active {
+            display: block;
+        }
+
+        .error-message {
+            background-color: #FEE2E2;
+            color: #DC2626;
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-lg);
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect x="4" y="4" width="24" height="24" rx="4" fill="#3B82F6" stroke="#0EA5E9" stroke-width="2"/>
+                    <line x1="10" y1="10" x2="22" y2="10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="10" y1="16" x2="22" y2="16" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="10" y1="22" x2="17" y2="22" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span>DocShare</span>
+            </div>
+            <nav style="flex: 1;"></nav>
+            <a href="index.html" style="padding: var(--spacing-sm) var(--spacing-md); background: var(--bg-light); border-radius: var(--radius-md); text-decoration: none; color: var(--text-dark); font-weight: 600;">← Quay lại</a>
+        </div>
+    </header>
+
+    <!-- Upload Container -->
+    <div class="upload-container">
+        <div class="upload-card">
+            <div class="upload-header">
+                <h1>📤 Tải Lên Tài Liệu</h1>
+                <p>Chia sẻ tài liệu học tập của bạn với cộng đồng</p>
+            </div>
+
+            <div class="success-message" id="successMessage">
+                ✅ Tải lên thành công! Tài liệu của bạn đã được thêm vào thư viện.
+            </div>
+
+            <div class="error-message" id="errorMessage"></div>
+
+            <form id="uploadForm">
+                <!-- Drop Zone -->
+                <div class="drop-zone" id="dropZone">
+                    <div class="drop-zone-icon">📁</div>
+                    <div class="drop-zone-text">
+                        <h3>Kéo & thả tài liệu tại đây</h3>
+                        <p>hoặc <strong>nhấp để chọn file</strong></p>
+                        <p style="font-size: 0.8rem; margin-top: var(--spacing-sm);">
+                            PDF, DOCX, PPTX, XLSX, ZIP (Tối đa 100MB)
+                        </p>
+                    </div>
+                </div>
+
+                <input 
+                    type="file" 
+                    id="fileInput" 
+                    class="file-input" 
+                    accept=".pdf,.docx,.pptx,.xlsx,.zip"
+                >
+
+                <!-- File Info -->
+                <div class="file-info" id="fileInfo">
+                    <div class="file-info-item">
+                        <span class="file-info-label">Tên file</span>
+                        <span class="file-info-value" id="fileName"></span>
+                    </div>
+                    <div class="file-info-item">
+                        <span class="file-info-label">Loại file</span>
+                        <span class="file-info-value" id="fileType"></span>
+                    </div>
+                    <div class="file-info-item">
+                        <span class="file-info-label">Kích thước</span>
+                        <span class="file-info-value" id="fileSize"></span>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+
+                <!-- Document Info Form -->
+                <div class="form-section">
+                    <h3>Thông Tin Tài Liệu</h3>
+
+                    <div class="form-group">
+                        <label for="title">Tiêu đề tài liệu <span style="color: #EF4444;">*</span></label>
+                        <input 
+                            type="text" 
+                            id="title" 
+                            placeholder="Ví dụ: Giáo trình Toán Cao Cấp" 
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Mô tả</label>
+                        <textarea 
+                            id="description" 
+                            placeholder="Mô tả chi tiết về tài liệu, nội dung, cách sử dụng..."
+                        ></textarea>
+                    </div>
+                </div>
+
+                <!-- Classification -->
+                <div class="form-section">
+                    <h3>Phân Loại</h3>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md);">
+                        <div class="form-group">
+                            <label for="category">Khoa/Bộ môn <span style="color: #EF4444;">*</span></label>
+                            <select id="category" required>
+                                <option value="">-- Chọn khoa --</option>
+                                <option value="Toán học">Toán học</option>
+                                <option value="Vật lý">Vật lý</option>
+                                <option value="Hóa học">Hóa học</option>
+                                <option value="Sinh học">Sinh học</option>
+                                <option value="Lập trình">Lập trình</option>
+                                <option value="Tiếng Anh">Tiếng Anh</option>
+                                <option value="Lịch sử">Lịch sử</option>
+                                <option value="Địa lý">Địa lý</option>
+                                <option value="Khác">Khác</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="subject">Môn học <span style="color: #EF4444;">*</span></label>
+                            <select id="subject" required>
+                                <option value="">-- Chọn môn --</option>
+                                <option value="Toán Cao Cấp">Toán Cao Cấp</option>
+                                <option value="Vật Lý Đại Cương">Vật Lý Đại Cương</option>
+                                <option value="Tiếng Anh">Tiếng Anh</option>
+                                <option value="Web Development">Web Development</option>
+                                <option value="Database">Database</option>
+                                <option value="Khác">Khác</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tags -->
+                <div class="form-section">
+                    <h3>Nhãn (Tags)</h3>
+                    <div class="form-group">
+                        <label for="tagsInput">Thêm nhãn để giúp mọi người tìm tài liệu dễ hơn</label>
+                        <div class="tags-input" id="tagsInput">
+                            <input 
+                                type="text" 
+                                placeholder="Gõ và nhấn Enter"
+                                id="tagInput"
+                                autocomplete="off"
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="window.history.back()">Hủy</button>
+                    <button type="submit" class="btn-upload-submit" id="submitBtn">📤 Tải Lên</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const progressBar = document.getElementById('progressBar');
+        const progressFill = document.getElementById('progressFill');
+        const uploadForm = document.getElementById('uploadForm');
+        const successMessage = document.getElementById('successMessage');
+        const errorMessage = document.getElementById('errorMessage');
+        const tagInput = document.getElementById('tagInput');
+        const tagsInput = document.getElementById('tagsInput');
+        let selectedFile = null;
+        let tags = [];
+
+        // Drag & Drop
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            handleFileSelect(e.dataTransfer.files[0]);
+        });
+
+        fileInput.addEventListener('change', (e) => handleFileSelect(e.target.files[0]));
+
+        // File Selection
+        function handleFileSelect(file) {
+            if (!file) return;
+
+            const validTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/zip'];
+
+            if (!validTypes.includes(file.type)) {
+                showError('Loại file không được hỗ trợ. Vui lòng chọn PDF, DOCX, XLSX, PPTX hoặc ZIP');
+                return;
+            }
+
+            if (file.size > 100 * 1024 * 1024) {
+                showError('File quá lớn. Kích thước tối đa là 100MB');
+                return;
+            }
+
+            selectedFile = file;
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileType').textContent = file.type.split('/').pop().toUpperCase();
+            document.getElementById('fileSize').textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+            fileInfo.classList.add('active');
+            document.getElementById('title').value = file.name.replace(/\.[^/.]+$/, '');
+            clearError();
+        }
+
+        // Tags Input
+        tagInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const tag = tagInput.value.trim();
+                if (tag && !tags.includes(tag)) {
+                    tags.push(tag);
+                    renderTags();
+                    tagInput.value = '';
+                }
+            }
+        });
+
+        function renderTags() {
+            const tagElements = tags.map(tag => `
+                <div class="tag-item">
+                    ${tag}
+                    <button type="button" onclick="removeTag('${tag}')">×</button>
+                </div>
+            `).join('');
+            
+            tagsInput.innerHTML = tagElements + '<input type="text" placeholder="Gõ và nhấn Enter" id="tagInput" autocomplete="off">';
+            document.getElementById('tagInput').addEventListener('keydown', tagInput.onkeydown);
+        }
+
+        function removeTag(tag) {
+            tags = tags.filter(t => t !== tag);
+            renderTags();
+        }
+
+        // Form Submit
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!selectedFile) {
+                showError('Vui lòng chọn tài liệu');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+            formData.append('title', document.getElementById('title').value);
+            formData.append('description', document.getElementById('description').value);
+            formData.append('category', document.getElementById('category').value);
+            formData.append('subject', document.getElementById('subject').value);
+            formData.append('tags', tags.join(','));
+
+            try {
+                progressBar.classList.add('active');
+                const response = await fetch(`${API_BASE}/documents/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                progressFill.style.width = '100%';
+
+                if (response.ok) {
+                    successMessage.classList.add('active');
+                    uploadForm.reset();
+                    selectedFile = null;
+                    tags = [];
+                    fileInfo.classList.remove('active');
+                    progressBar.classList.remove('active');
+                    progressFill.style.width = '0%';
+                    
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                } else {
+                    const error = await response.json();
+                    showError(error.message || 'Tải lên thất bại');
+                    progressBar.classList.remove('active');
+                }
+            } catch (error) {
+                showError('Lỗi kết nối. Vui lòng thử lại.');
+                console.error('Error:', error);
+                progressBar.classList.remove('active');
+            }
+        });
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('active');
+        }
+
+        function clearError() {
+            errorMessage.classList.remove('active');
+        }
+    </script>
+</body>
+</html>
